@@ -5,6 +5,7 @@ import FormReceita from './Components/FormReceita'
 import FormDespesa from './Components/FormDespesa'
 import ListaLancamentos from './Components/ListaLancamentos'
 import IndicadorGasto from './Components/IndicadorGasto'
+import LeitorNota from './Components/LeitorNFe'
 import './App.css'
 
 function App({ gastosFixos = [] }) {   // ← recebe gastosFixos como prop
@@ -83,6 +84,17 @@ function App({ gastosFixos = [] }) {   // ← recebe gastosFixos como prop
   const maiorCategoria = Object.entries(gastosPorCategoria)
     .sort((a, b) => b[1] - a[1])[0]
 
+    function adicionarItensNota(itens) {
+    const novosLancamentos = itens.map((item) => ({
+    id: Date.now() + Math.random(),
+    tipo: 'Despesa',
+    descricao: item.descricao,
+    categoria: item.categoria,
+    valor: item.valor
+  }))
+  setLancamentos([...lancamentos, ...novosLancamentos])
+}
+
   return (
     <div className="app">
       <Resumo totalReceitas={totalReceitas} totalDespesas={totalDespesas} saldo={saldo} />
@@ -92,6 +104,7 @@ function App({ gastosFixos = [] }) {   // ← recebe gastosFixos como prop
       </div>
       <ListaLancamentos lancamentos={todosLancamentos} onExcluir={excluirLancamento} />
       <IndicadorGasto maiorCategoria={maiorCategoria} />
+      <LeitorNota onAdicionarItens={adicionarItensNota} />
     </div>
   )
 }
