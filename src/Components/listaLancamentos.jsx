@@ -6,6 +6,7 @@ const icones = {
   'Moradia': '🏠',
   'Lazer': '🎮',
   'Saúde': '❤️',
+  'Roupas': '👕',
   'Outros': '📦',
   '-': '💰'   
 }

@@ -56,6 +56,7 @@ function FormDespesa({ onAdicionar }) {
   <option value="Moradia">Moradia</option>
   <option value="Lazer">Lazer</option>
   <option value="Saúde">Saúde</option>
+  <option value="Roupas">Roupas</option>
   <option value="Outros">Outros</option>
 </select>
       <button type="submit">Adicionar Despesa</button>

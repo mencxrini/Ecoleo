@@ -7,6 +7,7 @@ const icones = {
   'Moradia': '🏠',
   'Lazer': '🎮',
   'Saúde': '❤️',
+  'Roupas': '👕',
   'Outros': '📦',
 }
 
@@ -29,10 +30,20 @@ function GastosFixos({ gastosFixos, onAdicionar, onExcluir }) {
       alert('O nome não pode ser vazio!')
       return
     }
+    if (tipo === 'parcelado' && (!parcelas || !parcelaAtual)) {
+      alert('Preencha o número de parcelas!')
+      return
+    }
+
+    // ← AQUI: divide o valor total pelo número de parcelas
+    const valorFinal = tipo === 'parcelado'
+      ? Number(valor) / Number(parcelas)
+      : Number(valor)
 
     onAdicionar({
       nome,
-      valor: Number(valor),
+      valor: valorFinal,
+      valorTotal: Number(valor),
       categoria,
       tipo,
       parcelas: tipo === 'parcelado' ? Number(parcelas) : null,
@@ -67,7 +78,7 @@ function GastosFixos({ gastosFixos, onAdicionar, onExcluir }) {
           onChange={(e) => setNome(e.target.value)}
         />
 
-        <label>Valor</label>
+        <label>Valor Total</label>
         <input
           type="number"
           placeholder="0,00"
@@ -82,6 +93,7 @@ function GastosFixos({ gastosFixos, onAdicionar, onExcluir }) {
           <option value="Moradia">Moradia</option>
           <option value="Lazer">Lazer</option>
           <option value="Saúde">Saúde</option>
+          <option value="Roupas">Roupas</option>
           <option value="Outros">Outros</option>
         </select>
 
@@ -96,14 +108,14 @@ function GastosFixos({ gastosFixos, onAdicionar, onExcluir }) {
             <label>Parcela Atual</label>
             <input
               type="number"
-              placeholder="Ex: 5"
+              placeholder="Ex: 1"
               value={parcelaAtual}
               onChange={(e) => setParcelaAtual(e.target.value)}
             />
             <label>Total de Parcelas</label>
             <input
               type="number"
-              placeholder="Ex: 24"
+              placeholder="Ex: 12"
               value={parcelas}
               onChange={(e) => setParcelas(e.target.value)}
             />
@@ -125,7 +137,7 @@ function GastosFixos({ gastosFixos, onAdicionar, onExcluir }) {
                 <strong>{g.nome}</strong>
                 <span>
                   {g.tipo === 'parcelado'
-                    ? `${g.categoria} — Parcela ${g.parcelaAtual}/${g.parcelas}`
+                    ? `${g.categoria} — Parcela ${g.parcelaAtual}/${g.parcelas} — ${formatarValor(g.valor)}/mês`
                     : `${g.categoria} — Fixo mensal`}
                 </span>
               </div>

@@ -7,15 +7,16 @@ import ListaLancamentos from './Components/ListaLancamentos'
 import IndicadorGasto from './Components/IndicadorGasto'
 import './App.css'
 
-function App() {
+function App({ gastosFixos = [] }) {   // ← recebe gastosFixos como prop
+
   const [lancamentos, setLancamentos] = useState(() => {
-  const salvo = localStorage.getItem('lancamentos')
-  return salvo ? JSON.parse(salvo) : []
-})
+    const salvo = localStorage.getItem('lancamentos')
+    return salvo ? JSON.parse(salvo) : []
+  })
 
   useEffect(() => {
-  localStorage.setItem('lancamentos', JSON.stringify(lancamentos))
-}, [lancamentos])
+    localStorage.setItem('lancamentos', JSON.stringify(lancamentos))
+  }, [lancamentos])
 
   function adicionarReceita(valor, descricao) {
     const novoLancamento = {
@@ -40,28 +41,47 @@ function App() {
   }
 
   function excluirLancamento(id) {
-  setLancamentos(lancamentos.filter((item) => item.id !== id))
-}
+    setLancamentos(lancamentos.filter((item) => item.id !== id))
+  }
 
   const totalReceitas = lancamentos
     .filter((item) => item.tipo === 'Receita')
     .reduce((soma, item) => soma + item.valor, 0)
 
-  const totalDespesas = lancamentos
+  // ← soma lançamentos de despesa + gastos fixos
+  const totalDespesasLancamentos = lancamentos
     .filter((item) => item.tipo === 'Despesa')
     .reduce((soma, item) => soma + item.valor, 0)
 
+  const totalGastosFixos = gastosFixos
+    .reduce((soma, g) => soma + g.valor, 0)
+
+  const totalDespesas = totalDespesasLancamentos + totalGastosFixos
+
   const saldo = totalReceitas - totalDespesas
 
-  const gastosPorCategoria = lancamentos
-  .filter((item) => item.tipo === 'Despesa')
-  .reduce((acc, item) => {
-    acc[item.categoria] = (acc[item.categoria] || 0) + item.valor
-    return acc
-  }, {})
+  // ← junta lançamentos normais com gastos fixos pra mostrar na lista
+  const todosLancamentos = [
+    ...lancamentos,
+    ...gastosFixos.map((g) => ({
+      id: g.id,
+      tipo: 'Despesa',
+      descricao: g.nome,
+      categoria: g.categoria,
+      valor: g.valor,
+      fixo: true  // marca como fixo pra poder diferenciar na lista
+    }))
+  ]
+
+  const gastosPorCategoria = todosLancamentos
+    .filter((item) => item.tipo === 'Despesa')
+    .reduce((acc, item) => {
+      acc[item.categoria] = (acc[item.categoria] || 0) + item.valor
+      return acc
+    }, {})
 
   const maiorCategoria = Object.entries(gastosPorCategoria)
-  .sort((a, b) => b[1] - a[1])[0]
+    .sort((a, b) => b[1] - a[1])[0]
 
   return (
     <div className="app">
@@ -70,7 +90,7 @@ function App() {
         <FormReceita onAdicionar={adicionarReceita} />
         <FormDespesa onAdicionar={adicionarDespesa} />
       </div>
-      <ListaLancamentos lancamentos={lancamentos} onExcluir={excluirLancamento} />
+      <ListaLancamentos lancamentos={todosLancamentos} onExcluir={excluirLancamento} />
       <IndicadorGasto maiorCategoria={maiorCategoria} />
     </div>
   )
