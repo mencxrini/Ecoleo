@@ -4,7 +4,7 @@ function LeitorNota({ onAdicionarItens }) {
   const [carregando, setCarregando] = useState(false)
   const [itensEncontrados, setItensEncontrados] = useState([])
   const [arquivo, setArquivo] = useState(null)
-  const [erro, setErro] = useState('')  // ← novo estado pra erro
+  const [erro, setErro] = useState('')
 
   async function analisarNota() {
     if (!arquivo) {
@@ -13,7 +13,7 @@ function LeitorNota({ onAdicionarItens }) {
     }
 
     setCarregando(true)
-    setErro('')  // ← limpa erro anterior
+    setErro('')
 
     try {
       const base64 = await new Promise((resolve) => {
@@ -51,10 +51,9 @@ function LeitorNota({ onAdicionarItens }) {
 
       const dados = await resposta.json()
 
-      // ← verifica se a API retornou erro
       if (!resposta.ok) {
         const mensagem = dados.error?.message || 'Erro desconhecido'
-        
+
         if (resposta.status === 429) {
           throw new Error('Limite de requisições atingido. Aguarde 1 minuto e tente novamente.')
         } else if (resposta.status === 403) {
@@ -71,9 +70,9 @@ function LeitorNota({ onAdicionarItens }) {
       setItensEncontrados(itens)
 
     } catch (e) {
-      setErro(e.message)  // ← mostra o erro na tela
+      setErro(e.message)
     } finally {
-      setCarregando(false)  // ← SEMPRE para o loading, deu erro ou não
+      setCarregando(false)
     }
   }
 
@@ -87,11 +86,15 @@ function LeitorNota({ onAdicionarItens }) {
     <div className="leitor-nota">
       <h3>📄 Analisar Nota Fiscal</h3>
 
-      <input
-        type="file"
-        accept="image/*"
-        onChange={(e) => setArquivo(e.target.files[0])}
-      />
+      <label className="btn-escolher-arquivo">
+        📎 {arquivo ? arquivo.name : 'Escolher Nota Fiscal'}
+        <input
+          type="file"
+          accept="image/*"
+          style={{ display: 'none' }}
+          onChange={(e) => setArquivo(e.target.files[0])}
+        />
+      </label>
 
       <button onClick={analisarNota} disabled={carregando}>
         {carregando ? 'Analisando...' : 'Analisar Nota'}

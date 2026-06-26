@@ -7,6 +7,7 @@ import ListaLancamentos from './Components/ListaLancamentos'
 import IndicadorGasto from './Components/IndicadorGasto'
 import LeitorNota from './Components/LeitorNFe'
 import './App.css'
+import FiltroMes from './Components/FiltroMes'
 
 function App({ gastosFixos = [] }) {   // ← recebe gastosFixos como prop
 
@@ -19,13 +20,26 @@ function App({ gastosFixos = [] }) {   // ← recebe gastosFixos como prop
     localStorage.setItem('lancamentos', JSON.stringify(lancamentos))
   }, [lancamentos])
 
+  const [mesFiltro, setMesFiltro] = useState(new Date().getMonth())
+  const [anoFiltro, setAnoFiltro] = useState(new Date().getFullYear())
+
+  // "pega só os lançamentos de Junho/2026"
+const lancamentosFiltrados = lancamentos.filter((item) => {
+  const data = new Date(item.data)        // converte a string de data pra objeto Date
+  return (
+    data.getMonth() === mesFiltro &&      // o mês bate?
+    data.getFullYear() === anoFiltro      // e o ano bate?
+  )
+})
+
   function adicionarReceita(valor, descricao) {
     const novoLancamento = {
       id: Date.now(),
       tipo: 'Receita',
       valor: valor,
       descricao: descricao,
-      categoria: '-'
+      categoria: '-',
+      data: new Date().toISOString()
     }
     setLancamentos([...lancamentos, novoLancamento])
   }
@@ -36,7 +50,8 @@ function App({ gastosFixos = [] }) {   // ← recebe gastosFixos como prop
       tipo: 'Despesa',
       valor: despesa.valor,
       descricao: despesa.descricao,
-      categoria: despesa.categoria
+      categoria: despesa.categoria,
+      data: new Date().toISOString()
     }
     setLancamentos([...lancamentos, novoLancamento])
   }
@@ -45,12 +60,12 @@ function App({ gastosFixos = [] }) {   // ← recebe gastosFixos como prop
     setLancamentos(lancamentos.filter((item) => item.id !== id))
   }
 
-  const totalReceitas = lancamentos
+  const totalReceitas = lancamentosFiltrados
     .filter((item) => item.tipo === 'Receita')
     .reduce((soma, item) => soma + item.valor, 0)
 
   // ← soma lançamentos de despesa + gastos fixos
-  const totalDespesasLancamentos = lancamentos
+  const totalDespesasLancamentos = lancamentosFiltrados
     .filter((item) => item.tipo === 'Despesa')
     .reduce((soma, item) => soma + item.valor, 0)
 
@@ -63,14 +78,14 @@ function App({ gastosFixos = [] }) {   // ← recebe gastosFixos como prop
 
   // ← junta lançamentos normais com gastos fixos pra mostrar na lista
   const todosLancamentos = [
-    ...lancamentos,
+    ...lancamentosFiltrados,
     ...gastosFixos.map((g) => ({
       id: g.id,
       tipo: 'Despesa',
       descricao: g.nome,
       categoria: g.categoria,
       valor: g.valor,
-      fixo: true  // marca como fixo pra poder diferenciar na lista
+      fixo: true 
     }))
   ]
 
@@ -90,13 +105,15 @@ function App({ gastosFixos = [] }) {   // ← recebe gastosFixos como prop
     tipo: 'Despesa',
     descricao: item.descricao,
     categoria: item.categoria,
-    valor: item.valor
+    valor: item.valor,
+    data: new Date().toISOString() 
   }))
   setLancamentos([...lancamentos, ...novosLancamentos])
 }
 
-  return (
+ return (
     <div className="app">
+      <FiltroMes mesFiltro={mesFiltro} anoFiltro={anoFiltro} setMesFiltro={setMesFiltro} setAnoFiltro={setAnoFiltro} />
       <Resumo totalReceitas={totalReceitas} totalDespesas={totalDespesas} saldo={saldo} />
       <div className="forms-container">
         <FormReceita onAdicionar={adicionarReceita} />

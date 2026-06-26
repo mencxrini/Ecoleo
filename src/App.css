@@ -26,6 +26,7 @@ body {
   font-size: 2.5rem;
   font-weight: 700;
   background: linear-gradient(135deg, #f5c518, #f0a500);
+  background-clip: text;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
@@ -311,4 +312,127 @@ form button:hover {
   background: #f5c518;
   color: #0f0f0f;
   border-color: #f5c518;
+}
+
+/* FILTRO MES */
+.filtro-mes {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.filtro-mes-btn {
+  background: #1a1a1a;
+  border: 1px solid #2a2a2a;
+  color: #f5c518;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.filtro-mes-btn:hover {
+  border-color: #f5c518;
+  background: #f5c518;
+  color: #0f0f0f;
+}
+
+.filtro-mes-label {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #ffffff;
+  min-width: 160px;
+  text-align: center;
+}
+
+/* LEITOR NOTA */
+.leitor-nota {
+  background: #1a1a1a;
+  border-radius: 16px;
+  padding: 24px;
+  border: 1px solid #2a2a2a;
+  margin-bottom: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.leitor-nota h3 {
+  font-size: 1rem;
+  color: #f5c518;
+  font-weight: 700;
+}
+
+.leitor-nota input[type="file"] {
+  color: #888;
+  font-size: 0.85rem;
+}
+
+.leitor-nota button {
+  padding: 12px;
+  background: linear-gradient(135deg, #f5c518, #f0a500);
+  color: #0f0f0f;
+  border: none;
+  border-radius: 10px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.leitor-nota button:hover {
+  opacity: 0.9;
+}
+
+.leitor-nota button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.itens-encontrados {
+  background: #0f0f0f;
+  border-radius: 10px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.itens-encontrados h4 {
+  color: #f5c518;
+  font-size: 0.9rem;
+  margin-bottom: 4px;
+}
+
+.item-nota {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-bottom: 1px solid #1a1a1a;
+  font-size: 0.9rem;
+  color: #e0e0e0;
+}
+
+.btn-escolher-arquivo {
+  display: block;
+  padding: 12px;
+  background: #0f0f0f;
+  border: 1px dashed #f5c518;
+  border-radius: 10px;
+  color: #f5c518;
+  font-size: 0.9rem;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.2s;
+}
+
+.btn-escolher-arquivo:hover {
+  background: #1a1a00;
 }
