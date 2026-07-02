@@ -1,35 +1,26 @@
 import { useState } from 'react'
 
-function FormReceita({ onAdicionar }) {
+function FormReceita({ onAdicionar, onToast }) {
   const [valor, setValor] = useState('')
   const [descricao, setDescricao] = useState('')
 
   function handleSubmit(e) {
     e.preventDefault()
+
+    if (Number(valor) <= 0) {
+      onToast('O valor precisa ser maior que zero!', 'erro')
+      return
+    }
+
+    if (descricao.trim() === '') {
+      onToast('A descrição não pode ser vazia!', 'erro')
+      return
+    }
+
     onAdicionar(Number(valor), descricao)
-    console.log('Valor:', valor)
-    console.log('Descrição:', descricao)
     setValor('')
     setDescricao('')
   }
-
-  function handleSubmit(e) {
-  e.preventDefault()
-  
-  if (Number(valor) <= 0) {
-    alert('O valor precisa ser maior que zero!')
-    return  // ← para a função, não executa o resto
-  }
-
-  if (descricao.trim() === '') {
-    alert('A descrição não pode ser vazia!')
-    return
-  }
-
-  onAdicionar(Number(valor), descricao)
-  setValor('')
-  setDescricao('')
-}
 
   return (
     <form onSubmit={handleSubmit}>

@@ -1,31 +1,32 @@
 import { useState } from 'react'
 
-function FormDespesa({ onAdicionar }) {
+function FormDespesa({ onAdicionar, onToast }) {
   const [valor, setValor] = useState('')
   const [descricao, setDescricao] = useState('')
   const [categoria, setCategoria] = useState('Alimentação')
 
-    function handleSubmit(e) {
-  e.preventDefault()
-  
-  if (Number(valor) <= 0) {
-    alert('O valor precisa ser maior que zero!')
-    return  // ← para a função, não executa o resto
-  }
+  function handleSubmit(e) {
+    e.preventDefault()
 
-  if (descricao.trim() === '') {
-    alert('A descrição não pode ser vazia!')
-    return
-  }
+    if (Number(valor) <= 0) {
+      onToast('O valor precisa ser maior que zero!', 'erro')
+      return
+    }
 
-  onAdicionar({
-  valor: Number(valor),
-  descricao: descricao,
-  categoria: categoria
-})
-  setValor('')
-  setDescricao('')
-}
+    if (descricao.trim() === '') {
+      onToast('A descrição não pode ser vazia!', 'erro')
+      return
+    }
+
+    onAdicionar({
+      valor: Number(valor),
+      descricao: descricao,
+      categoria: categoria
+    })
+    setValor('')
+    setDescricao('')
+    setCategoria('Alimentação')
+  }
 
   return (
     <form onSubmit={handleSubmit}>
@@ -45,20 +46,20 @@ function FormDespesa({ onAdicionar }) {
         value={descricao}
         onChange={(e) => setDescricao(e.target.value)}
       />
-<label htmlFor="categoria">Categoria:</label>
-<select
-  id="categoria"
-  value={categoria}
-  onChange={(e) => setCategoria(e.target.value)}
->
-  <option value="Alimentação">Alimentação</option>
-  <option value="Transporte">Transporte</option>
-  <option value="Moradia">Moradia</option>
-  <option value="Lazer">Lazer</option>
-  <option value="Saúde">Saúde</option>
-  <option value="Roupas">Roupas</option>
-  <option value="Outros">Outros</option>
-</select>
+      <label htmlFor="categoria">Categoria:</label>
+      <select
+        id="categoria"
+        value={categoria}
+        onChange={(e) => setCategoria(e.target.value)}
+      >
+        <option value="Alimentação">Alimentação</option>
+        <option value="Transporte">Transporte</option>
+        <option value="Moradia">Moradia</option>
+        <option value="Lazer">Lazer</option>
+        <option value="Saúde">Saúde</option>
+        <option value="Roupas">Roupas</option>
+        <option value="Outros">Outros</option>
+      </select>
       <button type="submit">Adicionar Despesa</button>
     </form>
   )

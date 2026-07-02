@@ -8,6 +8,8 @@ import IndicadorGasto from './Components/IndicadorGasto'
 import LeitorNota from './Components/LeitorNFe'
 import './App.css'
 import FiltroMes from './Components/FiltroMes'
+import GraficoGastos from './Components/GraficoGastos'
+import Toast from './Components/Toast'
 
 function App({ gastosFixos = [] }) {   // ← recebe gastosFixos como prop
 
@@ -22,8 +24,8 @@ function App({ gastosFixos = [] }) {   // ← recebe gastosFixos como prop
 
   const [mesFiltro, setMesFiltro] = useState(new Date().getMonth())
   const [anoFiltro, setAnoFiltro] = useState(new Date().getFullYear())
+  const [toast, setToast] = useState({ mensagem: '', tipo: '' })
 
-  // "pega só os lançamentos de Junho/2026"
 const lancamentosFiltrados = lancamentos.filter((item) => {
   const data = new Date(item.data)        // converte a string de data pra objeto Date
   return (
@@ -59,6 +61,10 @@ const lancamentosFiltrados = lancamentos.filter((item) => {
   function excluirLancamento(id) {
     setLancamentos(lancamentos.filter((item) => item.id !== id))
   }
+
+  function mostrarToast(mensagem, tipo = 'erro') {
+  setToast({ mensagem, tipo })
+}
 
   const totalReceitas = lancamentosFiltrados
     .filter((item) => item.tipo === 'Receita')
@@ -111,17 +117,20 @@ const lancamentosFiltrados = lancamentos.filter((item) => {
   setLancamentos([...lancamentos, ...novosLancamentos])
 }
 
+
  return (
     <div className="app">
       <FiltroMes mesFiltro={mesFiltro} anoFiltro={anoFiltro} setMesFiltro={setMesFiltro} setAnoFiltro={setAnoFiltro} />
       <Resumo totalReceitas={totalReceitas} totalDespesas={totalDespesas} saldo={saldo} />
+      <GraficoGastos lancamentos={todosLancamentos} />
       <div className="forms-container">
-        <FormReceita onAdicionar={adicionarReceita} />
-        <FormDespesa onAdicionar={adicionarDespesa} />
+        <FormReceita onAdicionar={adicionarReceita} onToast={mostrarToast} />
+        <FormDespesa onAdicionar={adicionarDespesa} onToast={mostrarToast} />
       </div>
       <ListaLancamentos lancamentos={todosLancamentos} onExcluir={excluirLancamento} />
       <IndicadorGasto maiorCategoria={maiorCategoria} />
-      <LeitorNota onAdicionarItens={adicionarItensNota} />
+      <LeitorNota onAdicionarItens={adicionarItensNota} /> 
+      <Toast mensagem={toast.mensagem} tipo={toast.tipo} onFechar={() => setToast({ mensagem: '', tipo: '' })}/> 
     </div>
   )
 }
